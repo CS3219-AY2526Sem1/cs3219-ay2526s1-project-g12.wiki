@@ -5,6 +5,88 @@
 
 ## API Gateway
 
+### Endpoint Summary
+| Method   | Endpoint                            | Summary                               |
+| :------- | :---------------------------------- | :------------------------------------ |
+| **POST** | [`/auth/login`](#-post-authlogin)   | Authenticate and set token cookie     |
+| **POST** | [`/auth/logout`](#-post-authlogout) | Logout and clear token cookie         |
+| **ANY**  | [`/{path}`](#-any-path)             | Forward request to registered service |
+
+### 🔐 **POST** `/auth/login`
+
+Authenticate user by forwarding credentials to the **User Service** `/auth/login`.
+On success, an `HttpOnly` cookie is set with the access token.
+
+**Request:**
+
+```json
+{
+  "username": "user@example.com",
+  "password": "password123"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "access_token": "<SESSION_TOKEN>"
+}
+```
+
+**Cookie Set:**
+
+```
+access_token=<SESSION_TOKEN>; HttpOnly; Secure=False; SameSite=Lax; Expires=<timestamp>
+```
+
+**Errors:**
+
+* `400 / 401` Invalid credentials
+* `502` User Service no response
+
+### 🔐 **POST** `/auth/logout`
+
+Logs out the current user by invalidating the stored token and clearing the session cookie.
+
+**Headers / Cookies:**
+
+```
+Cookie: access_token=<SESSION_TOKEN>
+```
+
+**Response 200:**
+
+```
+(access token removed)
+```
+
+### 🌐 **ANY** `/{path}`
+
+Handles all other requests dynamically using the **Service Registry**.
+
+**Headers / Cookies:**
+
+```
+Cookie: access_token=<SESSION_TOKEN>
+```
+
+**Response [200-299](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Status#successful_responses):**
+
+```json
+{"data"}
+```
+
+**Errors:**
+
+| Status | Description         |
+| :----- | :------------------ |
+| `404`  | Route not found     |
+| `405`  | Method not allowed  |
+| `401`  | Role not allowed    |
+| `429`  | Rate limit exceeded |
+| `502`  | Service error       |
+| `504`  | Service timeout     |
 
 
 ## User
