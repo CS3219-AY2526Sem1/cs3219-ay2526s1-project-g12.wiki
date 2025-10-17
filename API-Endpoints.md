@@ -9,6 +9,21 @@
 
 ## User
 
+### Endpoint Summary
+| Method     | Endpoint                     | Summary                          | Header                   |
+| :--------- | :--------------------------- | :------------------------------- | :----------------------- |
+| **POST**   | `/auth/login`                | Authenticate user and return JWT | —                        |
+| **POST**   | `/auth/register`             | Register new user                | —                        |
+| **POST**   | `/auth/request-verify-token` | Request email verification token | —                        |
+| **POST**   | `/auth/verify`               | Verify user via token            | —                        |
+| **POST**   | `/auth/forgot-password`      | Send password reset email        | —                        |
+| **POST**   | `/auth/reset-password`       | Reset password via token         | —                        |
+| **GET**    | `/users/me`                  | Get current user info            | `X-User-ID` *(required)* |
+| **PATCH**  | `/users/me`                  | Update current user info         | `X-User-ID` *(required)* |
+| **GET**    | `/users/{id}`                | Get user by ID *(admin only)*    | `X-User-ID` *(required)* |
+| **PATCH**  | `/users/{id}`                | Update user by ID *(admin only)* | `X-User-ID` *(required)* |
+| **DELETE** | `/users/{id}`                | Delete user *(admin only)*       | `X-User-ID` *(required)* |
+
 ### **POST** `/auth/login`
 
 Authenticate a user using email and password.
