@@ -262,6 +262,11 @@ X-User-ID: <uuid>   # Required (admin user)
 
 **Response:** `204 No Content`
 
+**Errors:**
+
+* `403` Not a superuser
+* `404` User not found
+
 
 ## Question
 
