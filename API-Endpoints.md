@@ -352,6 +352,508 @@ X-User-ID: <uuid>   # Required (admin user)
 
 ## Question
 
+### Endpoint Summary
+| Method     | Endpoint                              | Summary                                                        | Header                   |
+| :--------- | :------------------------------------ | :------------------------------------------------------------- | :----------------------- |
+| **GET**    | `/questions/`                         | Get all questions (with pagination)                            | `X-User-ID` *(required)* |
+| **GET**    | `/questions/{question_id}`            | Get question by ID                                             | `X-User-ID` *(required)* |
+| **POST**   | `/questions/`                         | Create new question                                            | `X-User-ID` *(required)* |
+| **PUT**    | `/questions/{question_id}`            | Update question by ID                                          | `X-User-ID` *(required)* |
+| **DELETE** | `/questions/{question_id}`            | Delete question by ID                                          | `X-User-ID` *(required)* |
+| **GET**    | `/category/`                          | Get all categories                                             | `X-User-ID` *(required)* |
+| **POST**   | `/category/`                          | Create new category                                            | `X-User-ID` *(required)* |
+| **PUT**    | `/category/`                          | Update category name                                           | `X-User-ID` *(required)* |
+| **DELETE** | `/category/`                          | Delete category                                                | `X-User-ID` *(required)* |
+| **GET**    | `/difficulty/`                        | Get all difficulty levels                                      | `X-User-ID` *(required)* |
+| **POST**   | `/difficulty/`                        | Create new difficulty level                                    | `X-User-ID` *(required)* |
+| **PUT**    | `/difficulty/`                        | Update difficulty level name                                   | `X-User-ID` *(required)* |
+| **DELETE** | `/difficulty/`                        | Delete difficulty level                                        | `X-User-ID` *(required)* |
+| **GET**    | `/pool/category/`                     | Get categories available in question pool                      | `X-User-ID` *(required)* |
+| **GET**    | `/pool/{category}/difficulty/`        | Get difficulty levels for a category in the question pool      | `X-User-ID` *(required)* |
+| **GET**    | `/pool/{category}/{difficulty}/`      | Get random question from pool                                  | `X-User-ID` *(required)* |
+
+> [!IMPORTANT]
+> All routes require a header containing the UUID of the current user:<br>
+> > Header:<br>
+> > X-User-ID: <uuid> (required)<br>
+>
+> ❌ No Authorization Bearer token is used — the gateway authenticates the user and injects this header.
+
+### **GET** `/questions/`
+
+Fetch all questions with optional pagination.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Query Parameters:**
+
+| Parameter | Type   | Required | Description                          |
+| :-------- | :----- | :------- | :----------------------------------- |
+| start     | int    | No       | Start index for pagination (1-based) |
+| end       | int    | No       | End index for pagination             |
+
+**Response 200:**
+
+```json
+{
+  "questions": [
+    {
+      "id": 1,
+      "title": "Two Sum",
+      "description": "Given an array of integers, return indices of the two numbers such that they add up to a specific target.",
+      "difficulty": "Easy",
+      "code_template": "def two_sum(nums, target):\n    # Write your solution here\n    pass",
+      "solution_sample": "def two_sum(nums, target):\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i",
+      "categories": ["Array", "Hash Table"]
+    }
+  ]
+}
+```
+
+### **GET** `/questions/{question_id}`
+
+Fetch a specific question by its ID.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters:**
+
+| Parameter     | Type | Required | Description        |
+| :------------ | :--- | :------- | :----------------- |
+| question_id   | int  | Yes      | ID of the question |
+
+**Response 200:**
+
+```json
+{
+  "id": 1,
+  "title": "Two Sum",
+  "description": "Given an array of integers, return indices of the two numbers such that they add up to a specific target.",
+  "difficulty": "Easy",
+  "code_template": "def two_sum(nums, target):\n    # Write your solution here\n    pass",
+  "solution_sample": "def two_sum(nums, target):\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i",
+  "categories": ["Array", "Hash Table"]
+}
+```
+
+**Errors:**
+
+* `400` Invalid Question ID supplied
+
+### **POST** `/questions/`
+
+Create a new question.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "title": "Two Sum",
+  "description": "Given an array of integers, return indices of the two numbers such that they add up to a specific target.",
+  "difficulty": "Easy",
+  "code_template": "def two_sum(nums, target):\n    # Write your solution here\n    pass",
+  "solution_sample": "def two_sum(nums, target):\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i",
+  "categories": ["Array", "Hash Table"]
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Question added successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Category provided
+* `400` Invalid Difficulty provided
+
+### **PUT** `/questions/{question_id}`
+
+Update an existing question.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters:**
+
+| Parameter     | Type | Required | Description        |
+| :------------ | :--- | :------- | :----------------- |
+| question_id   | int  | Yes      | ID of the question |
+
+**Request:**
+
+```json
+{
+  "title": "Two Sum Updated",
+  "description": "Updated description",
+  "difficulty": "Medium",
+  "code_template": "def two_sum(nums, target):\n    # Updated template\n    pass",
+  "solution_sample": "def two_sum(nums, target):\n    # Updated solution\n    pass",
+  "categories": ["Array", "Hash Table", "Math"]
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Question updated successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Question ID provided
+* `400` Invalid Category provided
+* `400` Invalid Difficulty provided
+
+### **DELETE** `/questions/{question_id}`
+
+Delete a question by its ID.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters:**
+
+| Parameter     | Type | Required | Description        |
+| :------------ | :--- | :------- | :----------------- |
+| question_id   | int  | Yes      | ID of the question |
+
+**Response 200:**
+
+```json
+{
+  "message": "Question deleted successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Question ID provided
+
+### **GET** `/category/`
+
+Fetch all available categories.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200:**
+
+```json
+{
+  "categories": ["Array", "Hash Table", "Math", "String"]
+}
+```
+
+### **POST** `/category/`
+
+Create a new category.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "name": "Dynamic Programming"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Category Dynamic Programming created successfully"
+}
+```
+
+**Errors:**
+
+* `400` Category {name} already exists
+
+### **PUT** `/category/`
+
+Update an existing category name.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "name": "Dynamic Programming",
+  "new_name": "DP"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Category Dynamic Programming updated to DP successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Category provided
+* `400` Category {new_name} already exists
+
+### **DELETE** `/category/`
+
+Delete a category.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "name": "Dynamic Programming"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Category Dynamic Programming deleted successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Category provided
+* `400` Category {name} is currently in use. Unable to delete
+
+### **GET** `/difficulty/`
+
+Fetch all available difficulty levels.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200:**
+
+```json
+{
+  "difficulties": ["Easy", "Medium", "Hard"]
+}
+```
+
+### **POST** `/difficulty/`
+
+Create a new difficulty level.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "level": "Expert"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Difficulty level Expert created successfully"
+}
+```
+
+**Errors:**
+
+* `400` Difficulty level {level} already exists
+
+### **PUT** `/difficulty/`
+
+Update an existing difficulty level name.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "level": "Expert",
+  "new_level": "Advanced"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Difficulty Expert updated to Advanced successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Difficulty provided
+* `400` Difficulty level {new_level} already exists
+
+### **DELETE** `/difficulty/`
+
+Delete a difficulty level.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request:**
+
+```json
+{
+  "level": "Expert"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "message": "Difficulty Expert deleted successfully"
+}
+```
+
+**Errors:**
+
+* `400` Invalid Difficulty provided
+* `400` Difficulty level {level} is in use
+
+### **GET** `/pool/category/`
+
+Fetch all categories available in the question pool (categories that have at least one question).
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200:**
+
+```json
+{
+  "categories": ["Array", "Hash Table", "Math"]
+}
+```
+
+### **GET** `/pool/{category}/difficulty/`
+
+Fetch all difficulty levels available for a specific category in the question pool.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters:**
+
+| Parameter | Type | Required | Description   |
+| :-------- | :--- | :------- | :------------ |
+| category  | str  | Yes      | Category name |
+
+**Response 200:**
+
+```json
+{
+  "difficulty_levels": ["Easy", "Medium"]
+}
+```
+
+### **GET** `/pool/{category}/{difficulty}/`
+
+Fetch a random question from the pool based on category and difficulty.
+
+**Header:**
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters:**
+
+| Parameter  | Type | Required | Description |
+| :--------- | :--- | :------- | :---------- |
+| category   | str  | Yes      | Category name |
+| difficulty | str  | Yes      | Difficulty level |
+
+**Response 200:**
+
+```json
+{
+  "id": 1,
+  "title": "Two Sum",
+  "description": "Given an array of integers, return indices of the two numbers such that they add up to a specific target.",
+  "difficulty": "Easy",
+  "code_template": "def two_sum(nums, target):\n    # Write your solution here\n    pass",
+  "solution_sample": "def two_sum(nums, target):\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i",
+  "categories": ["Array", "Hash Table"]
+}
+```
+
+**Errors:**
+
+* `400` Invalid category or difficulty
+
 ## Matching
 
 ## Collaboration
