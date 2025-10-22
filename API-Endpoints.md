@@ -856,4 +856,180 @@ X-User-ID: <uuid>
 
 ## Matching
 
+### Endpoint Summary
+
+| Method     | Endpoint                        | Summary                            | Header                   |
+| :--------- | :------------------------------ | :--------------------------------- | :----------------------- |
+| GET    | /                             | Health check endpoint              | —                        |
+| GET    | /check_connection/queue       | Check Redis queue connection       | —                        |
+| GET    | /check_connection/message_queue | Check Redis message queue connection | —                    |
+| POST   | /find_match                   | Find a match for user              | X-User-ID *(required)* |
+| DELETE | /terminate_match              | Terminate match request            | X-User-ID *(required)* |
+| POST   | /confirm_match/{match_id}     | Confirm a match                    | X-User-ID *(required)* |
+
+> [!IMPORTANT]
+> All routes (except health checks) require a header containing the UUID of the current user:<br>
+> > Header:<br>
+> > X-User-ID: <uuid> (required)<br>
+>
+> ❌ No Authorization Bearer token is used — the gateway authenticates the user and injects this header.
+
+### GET `/`
+
+Health check endpoint to verify the matching service is running.
+
+**Response 200**:
+
+```json
+{
+  "status": "success"
+}
+```
+
+### **GET** '/check_connection/queue'
+
+Check the connection to the Redis queue service.
+
+**Response 200**:
+
+```json
+{
+  "status": "success",
+  "redis": "responding"
+}
+```
+
+### **GET** `/check_connection/message_queue`
+
+Check the connection to the Redis message queue service.
+
+**Response 200**:
+
+```json
+{
+  "status": "success",
+  "redis": "responding"
+}
+```
+
+### **POST** `/find_match`
+
+Find a match for a user based on category and difficulty. If a match is found immediately, returns the match ID. Otherwise, the user is added to the queue and the service will wait for a match (up to 3 minutes).
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request**:
+
+```json
+{
+  "user_id": "uuid",
+  "difficulty": "Easy",
+  "category": "Array"
+}
+```
+
+**Response 200**:
+
+```json
+{
+  "match_id": "match-uuid",
+  "message": "match has been found"
+}
+```
+
+**Response 200 (when queued)**:
+
+```json
+{
+  "match_id": "match-uuid",
+  "message": "match has been found"
+}
+```
+
+**Response 200 (no match found)**:
+
+```json
+{
+  "message": "could not find a match after 3 minutes"
+}
+```
+
+**Errors**:
+
+* 400 User is already in the queue
+* 400 User is not currently matchmaking
+
+### **DELETE** `/terminate_match`
+
+Terminate a match request for a user and remove them from the queue.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Request**:
+
+```json
+{
+  "user_id": "uuid",
+  "difficulty": "Easy",
+  "category": "Array"
+}
+```
+
+**Response 200**:
+
+(no content)
+
+
+**Errors**:
+
+* 400 User is not currently matchmaking
+* 400 User is not queuing for the specified difficulty and category
+
+### **POST** `/confirm_match/{match_id}`
+
+Confirm a match with the given match ID. If both users confirm, the match is finalized and collaboration details are returned.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters**:
+
+| Parameter  | Type | Required | Description      |
+| :--------- | :--- | :------- | :--------------- |
+| match_id   | str  | Yes      | ID of the match  |
+
+**Request**:
+
+```json
+{
+  "user_id": "uuid"
+}
+```
+
+**Response 200**:
+
+```json
+{
+  "match_details": "collaboration-service-data",
+  "message": "starting match"
+}
+```
+
+**Errors**:
+
+* 400 Invalid match ID
+* 400 User does not have access to this match
+* 200 Partner failed to accept the match
+
 ## Collaboration
