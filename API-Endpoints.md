@@ -238,6 +238,7 @@ Cookie: access_token=<SESSION_TOKEN>
 ### Endpoint Summary
 | Method     | Endpoint                     | Summary                          | Header                   |
 | :--------- | :--------------------------- | :------------------------------- | :----------------------- |
+| **GET**    | `/`                          | Health check endpoint            | —                        |
 | **POST**   | `/auth/login`                | Authenticate user and return JWT | —                        |
 | **POST**   | `/auth/register`             | Register new user                | —                        |
 | **POST**   | `/auth/request-verify-token` | Request email verification token | —                        |
@@ -249,6 +250,15 @@ Cookie: access_token=<SESSION_TOKEN>
 | **GET**    | `/users/{id}`                | Get user by ID *(admin only)*    | `X-User-ID` *(required)* |
 | **PATCH**  | `/users/{id}`                | Update user by ID *(admin only)* | `X-User-ID` *(required)* |
 | **DELETE** | `/users/{id}`                | Delete user *(admin only)*       | `X-User-ID` *(required)* |
+
+### 🔍 **GET** `/`
+Health check endpoint to verify the User service is running.
+**Response 200:**
+```json
+{
+  "status": "working"
+}
+```
 
 ### **POST** `/auth/login`
 
@@ -497,41 +507,41 @@ X-User-ID: <uuid>   # Required (admin user)
 ## Question
 
 ### Endpoint Summary
-| Method     | Endpoint                              | Summary                                                        | Header                   |
-| :--------- | :------------------------------------ | :------------------------------------------------------------- | :----------------------- |
-| **GET**    | `/questions/`                         | Get all questions (with pagination)                            | `X-User-ID` *(required)* |
-| **GET**    | `/questions/{question_id}`            | Get question by ID                                             | `X-User-ID` *(required)* |
-| **POST**   | `/questions/`                         | Create new question                                            | `X-User-ID` *(required)* |
-| **PUT**    | `/questions/{question_id}`            | Update question by ID                                          | `X-User-ID` *(required)* |
-| **DELETE** | `/questions/{question_id}`            | Delete question by ID                                          | `X-User-ID` *(required)* |
-| **GET**    | `/category/`                          | Get all categories                                             | `X-User-ID` *(required)* |
-| **POST**   | `/category/`                          | Create new category                                            | `X-User-ID` *(required)* |
-| **PUT**    | `/category/`                          | Update category name                                           | `X-User-ID` *(required)* |
-| **DELETE** | `/category/`                          | Delete category                                                | `X-User-ID` *(required)* |
-| **GET**    | `/difficulty/`                        | Get all difficulty levels                                      | `X-User-ID` *(required)* |
-| **POST**   | `/difficulty/`                        | Create new difficulty level                                    | `X-User-ID` *(required)* |
-| **PUT**    | `/difficulty/`                        | Update difficulty level name                                   | `X-User-ID` *(required)* |
-| **DELETE** | `/difficulty/`                        | Delete difficulty level                                        | `X-User-ID` *(required)* |
-| **GET**    | `/pool/category/`                     | Get categories available in question pool                      | `X-User-ID` *(required)* |
-| **GET**    | `/pool/{category}/difficulty/`        | Get difficulty levels for a category in the question pool      | `X-User-ID` *(required)* |
-| **GET**    | `/pool/{category}/{difficulty}/`      | Get random question from pool                                  | `X-User-ID` *(required)* |
+| Method     | Endpoint                              | Summary                                                       | Header                   |
+| :--------- | :------------------------------------ | :------------------------------------------------------------ | :----------------------- |
+| **GET**    | `/`                                   | Health check endpoint                                         | —                        |
+| **GET**    | `/questions/`                         | Get all questions (with pagination) *(admin only)*            | —                        |
+| **GET**    | `/questions/{question_id}`            | Get question by ID                                            | —                        |
+| **POST**   | `/questions/`                         | Create new question *(admin only)*                            | —                        |
+| **PUT**    | `/questions/{question_id}`            | Update question by ID *(admin only)*                          | —                        |
+| **DELETE** | `/questions/{question_id}`            | Delete question by ID *(admin only)*                          | —                        |
+| **GET**    | `/category/`                          | Get all categories *(admin only)*                             | —                        |
+| **POST**   | `/category/`                          | Create new category *(admin only)*                            | —                        |
+| **PUT**    | `/category/`                          | Update category name *(admin only)*                           | —                        |
+| **DELETE** | `/category/`                          | Delete category *(admin only)*                                | —                        |
+| **GET**    | `/difficulty/`                        | Get all difficulty levels *(admin only)*                      | —                        |
+| **POST**   | `/difficulty/`                        | Create new difficulty level *(admin only)*                    | —                        |
+| **PUT**    | `/difficulty/`                        | Update difficulty level name *(admin only)*                   | —                        |
+| **DELETE** | `/difficulty/`                        | Delete difficulty level *(admin only)*                        | —                        |
+| **GET**    | `/pool/category/`                     | Get categories available in question pool                     | —                        |
+| **GET**    | `/pool/{category}/difficulty/`        | Get difficulty levels for a category in the question pool     | —                        |
+| **GET**    | `/pool/{category}/{difficulty}/`      | Get random question from pool                                 | —                        |
 
-> [!IMPORTANT]
-> All routes require a header containing the UUID of the current user:<br>
-> > Header:<br>
-> > X-User-ID: <uuid> (required)<br>
->
-> ❌ No Authorization Bearer token is used — the gateway authenticates the user and injects this header.
+### 🔍 **GET** `/`
+
+Health check endpoint to verify the Question service is running.
+
+**Response 200:**
+
+```json
+{
+  "status": "working"
+}
+```
 
 ### **GET** `/questions/`
 
 Fetch all questions with optional pagination.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Query Parameters:**
 
@@ -562,12 +572,6 @@ X-User-ID: <uuid>
 
 Fetch a specific question by its ID.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Path Parameters:**
 
 | Parameter     | Type | Required | Description        |
@@ -595,12 +599,6 @@ X-User-ID: <uuid>
 ### **POST** `/questions/`
 
 Create a new question.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Request:**
 
@@ -631,12 +629,6 @@ X-User-ID: <uuid>
 ### **PUT** `/questions/{question_id}`
 
 Update an existing question.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Path Parameters:**
 
@@ -675,12 +667,6 @@ X-User-ID: <uuid>
 
 Delete a question by its ID.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Path Parameters:**
 
 | Parameter     | Type | Required | Description        |
@@ -703,12 +689,6 @@ X-User-ID: <uuid>
 
 Fetch all available categories.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Response 200:**
 
 ```json
@@ -720,12 +700,6 @@ X-User-ID: <uuid>
 ### **POST** `/category/`
 
 Create a new category.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Request:**
 
@@ -750,12 +724,6 @@ X-User-ID: <uuid>
 ### **PUT** `/category/`
 
 Update an existing category name.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Request:**
 
@@ -783,12 +751,6 @@ X-User-ID: <uuid>
 
 Delete a category.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Request:**
 
 ```json
@@ -814,12 +776,6 @@ X-User-ID: <uuid>
 
 Fetch all available difficulty levels.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Response 200:**
 
 ```json
@@ -831,12 +787,6 @@ X-User-ID: <uuid>
 ### **POST** `/difficulty/`
 
 Create a new difficulty level.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Request:**
 
@@ -861,12 +811,6 @@ X-User-ID: <uuid>
 ### **PUT** `/difficulty/`
 
 Update an existing difficulty level name.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Request:**
 
@@ -894,12 +838,6 @@ X-User-ID: <uuid>
 
 Delete a difficulty level.
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Request:**
 
 ```json
@@ -925,12 +863,6 @@ X-User-ID: <uuid>
 
 Fetch all categories available in the question pool (categories that have at least one question).
 
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
-
 **Response 200:**
 
 ```json
@@ -942,12 +874,6 @@ X-User-ID: <uuid>
 ### **GET** `/pool/{category}/difficulty/`
 
 Fetch all difficulty levels available for a specific category in the question pool.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Path Parameters:**
 
@@ -966,12 +892,6 @@ X-User-ID: <uuid>
 ### **GET** `/pool/{category}/{difficulty}/`
 
 Fetch a random question from the pool based on category and difficulty.
-
-**Header:**
-
-```yaml
-X-User-ID: <uuid>
-```
 
 **Path Parameters:**
 
