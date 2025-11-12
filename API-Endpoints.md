@@ -6,12 +6,16 @@
 ## API Gateway
 
 ### Endpoint Summary
-| Method   | Endpoint                            | Summary                               |
-| :------- | :---------------------------------- | :------------------------------------ |
-| **GET**  | [`/`](#-get-)                       | Health check endpoint                 |
-| **POST** | [`/auth/login`](#-post-authlogin)   | Authenticate and set token cookie     |
-| **POST** | [`/auth/logout`](#-post-authlogout) | Logout and clear token cookie         |
-| **ANY**  | [`/{path}`](#-any-path)             | Forward request to registered service |
+| Method   | Endpoint                                                        | Summary                               |
+| :------- | :-------------------------------------------------------------- | :------------------------------------ |
+| **GET**  | [`/`](#-get-)                                                   | Health check endpoint                 |
+| **POST** | [`/auth/login`](#-post-authlogin)                               | Authenticate and set token cookie     |
+| **POST** | [`/auth/logout`](#-post-authlogout)                             | Logout and clear token cookie         |
+| **POST** | [`/registry/register`](#-post-registryregister)                 | Register a service & its routes       |
+| **POST** | [`/registry/register-openapi`](#-post-registryregister-openapi) | Register by OpenAPI spec              |
+| **POST** | [`/registry/heartbeat`](#-post-registryheartbeat)               | Renew instance heartbeat              |
+| **POST** | [`/registry/deregister`](#-post-registryderegister)             | Deregister an instance                |
+| **ANY**  | [`/{path}`](#-any-path)                                         | Forward request to registered service |
 
 ### 🔍 **GET** `/`
 
