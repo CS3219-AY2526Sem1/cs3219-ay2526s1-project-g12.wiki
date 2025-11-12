@@ -1033,3 +1033,140 @@ X-User-ID: <uuid>
 * 200 Partner failed to accept the match
 
 ## Collaboration
+
+### Endpoint Summary
+
+| Method     | Endpoint                        | Summary                            | Header                   |
+| :--------- | :------------------------------ | :--------------------------------- | :----------------------- |
+| GET    | /                             | Health check endpoint              | —                        |
+| GET    | /connect/{room_id}             | Connect to a collaboration room    | X-User-ID *(required)* |
+| POST   | /reconnect                     | Reconnect to a match               | X-User-ID *(required)* |
+| POST   | /exit                          | Exit a match                       | X-User-ID *(required)* |
+| POST   | /terminate/{room_id}           | Terminate a match                  | X-User-ID *(required)* |
+
+> [!IMPORTANT]
+> All routes (except health checks) require a header containing the UUID of the current user:<br>
+> > Header:<br>
+> > X-User-ID: <uuid> (required)<br>
+> >
+> > ❌ No Authorization Bearer token is used — the gateway authenticates the user and injects this header.
+
+### GET `/`
+
+Health check endpoint to verify the collaboration service is running.
+
+**Response 200**:
+
+```json
+{
+  "status": "working"
+}
+```
+
+### **GET** `/connect/{room_id}`
+
+Connect to a collaboration room for real-time coding session.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters**:
+
+| Parameter  | Type | Required | Description      |
+| :--------- | :--- | :------- | :--------------- |
+| room_id    | str  | Yes      | ID of the room  |
+
+**Response 200**:
+
+```json
+{
+  "message": "Connection details"
+}
+```
+
+**Errors**:
+
+* `400` User is not assigned to a room or the room does not exist
+
+### **POST** `/reconnect`
+
+Reconnect to a previously joined match session.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200**:
+
+```json
+{
+  "message": "Reconnecting user"
+}
+```
+
+**Errors**:
+
+* `400` User is not assiged a room or the room has expired
+
+### **POST** `/exit`
+
+Exit the current match session and disconnect from the collaboration room.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200**:
+
+```json
+{
+  "message": "Exit match"
+}
+```
+
+**Errors**:
+
+* `400` Cannot leave the match as the user is currently not in a room
+
+### **POST** `/terminate/{room_id}`
+
+Terminate a match session for all participants.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Path Parameters**:
+
+| Parameter  | Type | Required | Description      |
+| :--------- | :--- | :------- | :--------------- |
+| room_id    | str  | Yes      | ID of the room  |
+
+**Request**:
+
+```json
+{
+  "data": "match termination data"
+}
+```
+
+**Response 200**:
+
+```json
+{
+  "message": "match has been terminated"
+}
+```
+
+**Errors**:
+
+* `400` Cannot terminate match as user or room id is invalid
