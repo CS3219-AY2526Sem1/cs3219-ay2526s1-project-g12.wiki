@@ -15,9 +15,9 @@
 | **POST**  | [`/registry/register-openapi`](#-post-registryregister-openapi) | Register by OpenAPI spec                |
 | **POST**  | [`/registry/heartbeat`](#-post-registryheartbeat)               | Renew instance heartbeat                |
 | **POST**  | [`/registry/deregister`](#-post-registryderegister)             | Deregister an instance                  |
-| WebSocket | [/ws/collab](#websocket-wscollab)                               | WebSocket endpoint for Collab service   |
-| WebSocket | [/ws/fe](#websocket-wsfe)                                       | WebSocket endpoint for Frontend clients |
-| **GET**   | [/ws/status](#get-wsstatus)                                     | Get status of all WebSocket connections |
+| WebSocket | [`/ws/collab`](#websocket-wscollab)                             | WebSocket endpoint for Collab service   |
+| WebSocket | [`/ws/fe`](#websocket-wsfe)                                     | WebSocket endpoint for Frontend clients |
+| **GET**   | [`/ws/status`](#get-wsstatus)                                   | Get status of all WebSocket connections |
 | **ANY**   | [`/{path}`](#-any-path)                                         | Forward request to registered service   |
 
 ### 🔍 **GET** `/`
