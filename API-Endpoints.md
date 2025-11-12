@@ -6,16 +6,19 @@
 ## API Gateway
 
 ### Endpoint Summary
-| Method   | Endpoint                                                        | Summary                               |
-| :------- | :-------------------------------------------------------------- | :------------------------------------ |
-| **GET**  | [`/`](#-get-)                                                   | Health check endpoint                 |
-| **POST** | [`/auth/login`](#-post-authlogin)                               | Authenticate and set token cookie     |
-| **POST** | [`/auth/logout`](#-post-authlogout)                             | Logout and clear token cookie         |
-| **POST** | [`/registry/register`](#-post-registryregister)                 | Register a service & its routes       |
-| **POST** | [`/registry/register-openapi`](#-post-registryregister-openapi) | Register by OpenAPI spec              |
-| **POST** | [`/registry/heartbeat`](#-post-registryheartbeat)               | Renew instance heartbeat              |
-| **POST** | [`/registry/deregister`](#-post-registryderegister)             | Deregister an instance                |
-| **ANY**  | [`/{path}`](#-any-path)                                         | Forward request to registered service |
+| Method    | Endpoint                                                        | Summary                                 |
+| :-------- | :-------------------------------------------------------------- | :-------------------------------------- |
+| **GET**   | [`/`](#-get-)                                                   | Health check endpoint                   |
+| **POST**  | [`/auth/login`](#-post-authlogin)                               | Authenticate and set token cookie       |
+| **POST**  | [`/auth/logout`](#-post-authlogout)                             | Logout and clear token cookie           |
+| **POST**  | [`/registry/register`](#-post-registryregister)                 | Register a service & its routes         |
+| **POST**  | [`/registry/register-openapi`](#-post-registryregister-openapi) | Register by OpenAPI spec                |
+| **POST**  | [`/registry/heartbeat`](#-post-registryheartbeat)               | Renew instance heartbeat                |
+| **POST**  | [`/registry/deregister`](#-post-registryderegister)             | Deregister an instance                  |
+| WebSocket | [/ws/collab](#websocket-wscollab)                               | WebSocket endpoint for Collab service   |
+| WebSocket | [/ws/fe](#websocket-wsfe)                                       | WebSocket endpoint for Frontend clients |
+| **GET**   | [/ws/status](#get-wsstatus)                                     | Get status of all WebSocket connections |
+| **ANY**   | [`/{path}`](#-any-path)                                         | Forward request to registered service   |
 
 ### 🔍 **GET** `/`
 
@@ -204,6 +207,62 @@ Remove a service instance from the registry (use on graceful shutdown).
 
 **Errors:**
 `422` Validation error
+
+### **WebSocket** `/ws/collab`
+
+WebSocket endpoint for the Collab service to connect to the API Gateway.
+
+**Connection**: Establishes a persistent connection between the collaboration service and the API Gateway.
+
+**Message Format (Collab → Frontend)**:
+
+```json
+{
+  "user_id": "target_user_id",
+  "match_id": "match_id",
+  "message": "message_content"
+}
+```
+
+### **WebSocket** `/ws/fe`
+
+WebSocket endpoint for Frontend clients to connect to the API Gateway.
+
+**Authentication**: User is authenticated via HTTP cookies before WebSocket connection is established.
+
+**Connection**: Establishes a persistent connection between a frontend client and the API Gateway.
+
+**Message Format (Frontend → Collab)**:
+
+```json
+{
+  "match_id": "match_id",
+  "message": "message_content"
+}
+```
+
+### **GET** `/ws/status`
+
+Get the status of all active WebSocket connections.
+
+**Response 200**:
+
+```json
+{
+  "active_connections_count": 3,
+  "active_connection": {
+    "websocket:collab": {
+      "url": "172.20.0.1:12345",
+      "type": "collab"
+    },
+    "websocket:fe:user_id_1": {
+      "url": "172.20.0.1:54321",
+      "type": "fe",
+      "user_id": "user_id_1"
+    }
+  }
+}
+```
 
 ### 🌐 **ANY** `/{path}`
 
