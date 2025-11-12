@@ -78,6 +78,133 @@ Cookie: access_token=<SESSION_TOKEN>
 (access token removed)
 ```
 
+### 🧾 **POST** `/registry/register`
+
+Register a service instance and its available routes. Re-registering the same `service_name` overrides previous route definitions.
+
+**Request body (`RegisterServicePayload`):**
+
+```json
+{
+  "service_name": "qs",
+  "instance_id": "b4a937a3-992d-46b8-946b-6d900c1e8134",
+  "address": "localhost:8001",
+  "routes": [
+    {
+      "path": "/questions",
+      "methods": { "GET": ["user","admin"], "POST": ["admin"] }
+    },
+    {
+      "path": "/questions/{id}",
+      "methods": { "GET": ["user","admin"], "DELETE": ["admin"] }
+    }
+  ]
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "detail": "Service registered"
+}
+```
+
+**Errors:**
+`422` Validation error
+
+### 📘 **POST** `/registry/register-openapi`
+
+Register a service by supplying its OpenAPI JSON. The gateway parses `paths` and HTTP methods (uppercased). Roles can be inferred via an `x-roles` extension at the operation level.
+
+**Request body (`RegisterOpenApiPayload`):**
+
+```json
+{
+  "service_name": "qs",
+  "instance_id": "b4a937a3-992d-46b8-946b-6d900c1e8134",
+  "address": "localhost:8001",
+  "openapi": {
+    "openapi": "3.1.0",
+    "paths": {
+      "/questions": {
+        "get": {
+          "summary": "List questions",
+          "x-roles": ["user","admin"]
+        },
+        "post": {
+          "summary": "Create question",
+          "x-roles": ["admin"]
+        }
+      }
+    }
+  }
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "detail": "Service registered from OpenAPI"
+}
+```
+
+**Errors:**
+`422` Validation error
+
+### ❤️ **POST** `/registry/heartbeat`
+
+Renew the heartbeat for a service instance so it remains routable.
+
+> [!NOTE]
+> Call this periodically **before the gateway’s configured TTL expires**.
+> If a heartbeat expires, the instance is excluded from routing until it registers/heartbeats again.
+
+**Request body (`ServiceInstancePayload`):**
+
+```json
+{
+  "service_name": "qs",
+  "instance_id": "b4a937a3-992d-46b8-946b-6d900c1e8134"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "detail": "Heartbeat refreshed"
+}
+```
+
+**Errors:**
+`422` Validation error
+
+### 📴 **POST** `/registry/deregister`
+
+Remove a service instance from the registry (use on graceful shutdown).
+
+**Request body (`ServiceInstancePayload`):**
+
+```json
+{
+  "service_name": "qs",
+  "instance_id": "b4a937a3-992d-46b8-946b-6d900c1e8134"
+}
+```
+
+**Response 200:**
+
+```json
+{
+  "detail": "Service deregistered"
+}
+```
+
+**Errors:**
+`422` Validation error
+
 ### 🌐 **ANY** `/{path}`
 
 Handles all other requests dynamically using the **Service Registry**.
