@@ -950,7 +950,7 @@ Health check endpoint to verify the matching service is running.
 }
 ```
 
-### **GET** '/check_connection/queue'
+### **GET** `/check_connection/queue`
 
 Check the connection to the Redis queue service.
 
@@ -990,13 +990,12 @@ X-User-ID: <uuid>
 
 ```json
 {
-  "user_id": "uuid",
   "difficulty": "Easy",
   "category": "Array"
 }
 ```
 
-**Response 200**:
+**Response 200** (immediate match):
 
 ```json
 {
@@ -1005,7 +1004,7 @@ X-User-ID: <uuid>
 }
 ```
 
-**Response 200 (when queued)**:
+**Response 200** (when queued):
 
 ```json
 {
@@ -1014,7 +1013,7 @@ X-User-ID: <uuid>
 }
 ```
 
-**Response 200 (no match found)**:
+**Response 200** (no match found):
 
 ```json
 {
@@ -1024,8 +1023,8 @@ X-User-ID: <uuid>
 
 **Errors**:
 
-* 400 User is already in the queue
-* 400 User is not currently matchmaking
+* `400` User is already in the queue
+* `400` User is not currently matchmaking
 
 ### **DELETE** `/terminate_match`
 
@@ -1041,7 +1040,6 @@ X-User-ID: <uuid>
 
 ```json
 {
-  "user_id": "uuid",
   "difficulty": "Easy",
   "category": "Array"
 }
@@ -1054,8 +1052,8 @@ X-User-ID: <uuid>
 
 **Errors**:
 
-* 400 User is not currently matchmaking
-* 400 User is not queuing for the specified difficulty and category
+* `400` User is not currently matchmaking
+* `400` User is not queuing for the specified difficulty and category
 
 ### **POST** `/confirm_match/{match_id}`
 
@@ -1073,14 +1071,6 @@ X-User-ID: <uuid>
 | :--------- | :--- | :------- | :--------------- |
 | match_id   | str  | Yes      | ID of the match  |
 
-**Request**:
-
-```json
-{
-  "user_id": "uuid"
-}
-```
-
 **Response 200**:
 
 ```json
@@ -1092,9 +1082,9 @@ X-User-ID: <uuid>
 
 **Errors**:
 
-* 400 Invalid match ID
-* 400 User does not have access to this match
-* 200 Partner failed to accept the match
+* `400` Invalid match ID
+* `400` User does not have access to this match
+* `200` Partner failed to accept the match
 
 ## Collaboration
 
@@ -1234,3 +1224,88 @@ X-User-ID: <uuid>
 **Errors**:
 
 * `400` Cannot terminate match as user or room id is invalid
+
+## Question History
+
+### Endpoint Summary
+
+| Method     | Endpoint                        | Summary                            | Header                   |
+| :--------- | :------------------------------ | :--------------------------------- | :----------------------- |
+| GET    | /                             | Health check endpoint              | —                        |
+| GET    | /attempts                      | Get question history for user      | X-User-ID *(required)* |
+| POST   | /attempts                      | Submit question attempt            | — *(admin only)*        |
+
+> [!IMPORTANT]
+> The GET /attempts route requires a header containing the UUID of the current user:<br>
+> > Header:<br>
+> > X-User-ID: <uuid> (required)<br>
+> >
+> > ❌ No Authorization Bearer token is used — the gateway authenticates the user and injects this header.
+
+### GET `/`
+
+Health check endpoint to verify the question history service is running.
+
+**Response 200**:
+
+```json
+{
+  "status": "working"
+}
+```
+
+### **GET** `/attempts`
+
+Fetch all question attempts for the current user.
+
+**Header**:
+
+```yaml
+X-User-ID: <uuid>
+```
+
+**Response 200**:
+
+```json
+[
+  {
+    "id": "attempt_id",
+    "title": "Two Sum",
+    "description": "Given an array of integers...",
+    "difficulty": "Easy",
+    "category": ["Array", "Hash Table"],
+    "time_elapsed": 1200,
+    "submitted_solution": "def two_sum(...)",
+    "created_at": "2023-01-01T00:00:00Z"
+  }
+]
+```
+
+### **POST** `/attempts`
+
+Submit a new question attempt (admin only).
+
+**Request**:
+
+```json
+{
+  "title": "Two Sum",
+  "description": "Given an array of integers, return indices of the two numbers such that they add up to a specific target.",
+  "code_template": "def two_sum(nums, target):\n    # Write your solution here\n    pass",
+  "solution_sample": "def two_sum(nums, target):\n    num_map = {}\n    for i, num in enumerate(nums):\n        complement = target - num\n        if complement in num_map:\n            return [num_map[complement], i]\n        num_map[num] = i",
+  "difficulty": "Easy",
+  "category": ["Array", "Hash Table"],
+  "time_elapsed": 1200,
+  "submitted_solution": "def two_sum(nums, target):\n    # User's solution\n    pass",
+  "users": ["user_id_1", "user_id_2"]
+}
+```
+
+**Response 200**:
+
+```json
+{
+  "id": "attempt_id",
+  "message": "Question attempt submitted successfully"
+}
+```
