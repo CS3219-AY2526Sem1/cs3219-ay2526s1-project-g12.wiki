@@ -8,9 +8,22 @@
 ### Endpoint Summary
 | Method   | Endpoint                            | Summary                               |
 | :------- | :---------------------------------- | :------------------------------------ |
+| **GET**  | [`/`](#-get-)                       | Health check endpoint                 |
 | **POST** | [`/auth/login`](#-post-authlogin)   | Authenticate and set token cookie     |
 | **POST** | [`/auth/logout`](#-post-authlogout) | Logout and clear token cookie         |
 | **ANY**  | [`/{path}`](#-any-path)             | Forward request to registered service |
+
+### 🔍 **GET** `/`
+
+Health check endpoint to verify the API Gateway is running.
+
+**Response 200:**
+
+```json
+{
+  "status": "working"
+}
+```
 
 ### 🔐 **POST** `/auth/login`
 
